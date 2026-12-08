@@ -35,9 +35,18 @@
 </div>
 </section>
 <section class="section" id="try">
-<div class="kicker">02 — LIVE DEMO</div><h2>নিজেই পরীক্ষা করুন</h2><p class="sub">এটি আপনার Live API-তে Request পাঠাবে।</p>
+<div class="kicker">02 — LIVE DEMO</div><h2>নিজেই পরীক্ষা করুন</h2><p class="sub">৭টি ক্যাটাগরির ২০টি চ্যালেঞ্জ থেকে Random অথবা নিজের পছন্দমতো বেছে নিন।</p>
 <div class="demo">
 <div class="demo-top"><span class="live-dot"></span> HUMAN VERIFICATION DEMO <span class="demo-status" id="demoStatus">Ready</span></div>
+<div class="demo-controls">
+<label>Challenge Category
+<select id="challengeCategory"><option value="random">Random — সব ধরনের</option><option value="visual">Visual Pattern</option><option value="logic">Logic & Reasoning</option><option value="memory">Memory</option><option value="attention">Attention</option><option value="language">Language</option><option value="spatial">Spatial</option><option value="number">Number Sequence</option></select>
+</label>
+<label>Difficulty
+<select id="challengeDifficulty"><option value="random">Random</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+</label>
+</div>
+<div id="demoMeta" class="demo-meta">Random challenge engine · 20 challenges</div>
 <div id="demoQuestion" class="question">শুরু করতে নিচের বাটনে চাপ দিন।</div>
 <div id="demoOptions" class="options"></div>
 <button id="startDemo" class="btn-primary">Verification শুরু করুন</button>
@@ -47,7 +56,7 @@
 <section class="section" id="docs">
 <div class="kicker">03 — SIMPLE DOCUMENTATION</div><h2>যেভাবে আপনার সাইটে লাগাবেন</h2><p class="sub">কোড কপি করুন, API URL নিজের মতো বদলানোর দরকার নেই।</p>
 <div class="docs-layout">
-<aside class="side"><a href="#quick">শুরু করুন</a><a href="#website">Website Integration</a><a href="#backend">Backend Validation</a><a href="#android">Android App</a><a href="#endpoints">API তালিকা</a><a href="#security">নিরাপত্তা ও সীমাবদ্ধতা</a><a href="#hosting">নিজে Hosting</a></aside>
+<aside class="side"><a href="#quick">শুরু করুন</a><a href="#website">Website Integration</a><a href="#backend">Backend Validation</a><a href="#android">Android App</a><a href="#challenge-engine">Challenge Engine</a><a href="#endpoints">API তালিকা</a><a href="#security">নিরাপত্তা ও সীমাবদ্ধতা</a><a href="#hosting">নিজে Hosting</a></aside>
 <div class="docbody">
 <article id="quick"><h3>১. কী কী লাগবে?</h3><p>শুধু এই দুটি Public তথ্য:</p><div class="copyrow"><code>https://stop-bots.vercel.app</code><button class="copy" data-text="https://stop-bots.vercel.app">কপি</button></div><div class="copyrow"><code>hg_public_v1</code><button class="copy" data-text="hg_public_v1">কপি</button></div><p>কোনো Account, Project, API Key Generator বা Database লাগবে না।</p></article>
 <article id="website"><h3>২. Website থেকে Challenge নিন</h3><p>আপনার Frontend-এ নিচের JavaScript ব্যবহার করে Challenge আনুন:</p><pre><code>const API = "https://stop-bots.vercel.app";
@@ -65,7 +74,7 @@ async function getChallenge() {
   if (!response.ok) throw new Error("Challenge request failed");
   return response.json();
 }</code></pre><button class="copy codecopy" data-code="website">এই কোড কপি করুন</button>
-<p>ফেরত পাওয়া <code>challenge</code>-এর <code>question</code> ও <code>options</code> আপনার নিজের UI-তে দেখাবেন। ভিজিটর যে Option বেছে নেবে, তার index হবে <code>answer</code> (প্রথমটির index 0)।</p></article>
+<p>ফেরত পাওয়া <code>challenge</code>-এর <code>question</code> ও <code>options</code> আপনার নিজের UI-তে দেখাবেন। চাইলে Request body-তে <code>{"category":"logic","difficulty":"easy"}</code> পাঠিয়ে নির্দিষ্ট ধরন বেছে নিতে পারবেন। ভিজিটর যে Option বেছে নেবে, তার index হবে <code>answer</code> (প্রথমটির index 0)।</p></article>
 <article id="backend"><h3>৩. উত্তর যাচাই ও Token Validate</h3><p>Challenge response-এ থাকা <code>proofOfWork.seed</code> দিয়ে নিচের Helper Function nonce তৈরি করবে। তারপর Verify endpoint-এ পাঠাতে হবে:</p><pre><code>async function makeWorkNonce(seed, bits = 12) {
   for (let nonce = 0; ; nonce++) {
     const data = new TextEncoder().encode(`${seed}:${nonce}`);
@@ -111,9 +120,14 @@ x-hg-site-key: hg_public_v1
   "verificationToken": "VISITOR_FROM_CLIENT_TOKEN"
 }</code></pre><p>Response-এ <code>{"ok":true,"valid":true}</code> এলে Token সঠিক এবং মেয়াদ শেষ হয়নি।</p></article>
 <article id="android"><h3>৪. Android App-এ ব্যবহার</h3><p>Android অ্যাপেও একই API URL ও Public Key ব্যবহার হবে। Retrofit/OkHttp দিয়ে <code>/api/v1/challenge</code> এবং <code>/api/v1/verify</code> কল করুন। প্রশ্ন ও Options আপনার Android UI-তে দেখান। সফল হলে পাওয়া Token আপনার নিজস্ব Backend-এ পাঠিয়ে Validate করুন। <b>Secret Key APK-তে রাখবেন না।</b></p><div class="copyrow"><code>https://stop-bots.vercel.app/api/v1/challenge</code><button class="copy" data-text="https://stop-bots.vercel.app/api/v1/challenge">কপি</button></div></article>
-<article id="endpoints"><h3>৫. API Endpoint তালিকা</h3><div class="tablewrap"><table><thead><tr><th>কাজ</th><th>Method</th><th>লিংক</th></tr></thead><tbody><tr><td>সার্ভার সচল কিনা</td><td>GET</td><td><code>/api/v1/health</code></td></tr><tr><td>Challenge নেওয়া</td><td>POST</td><td><code>/api/v1/challenge</code></td></tr><tr><td>উত্তর যাচাই</td><td>POST</td><td><code>/api/v1/verify</code></td></tr><tr><td>Token যাচাই</td><td>POST</td><td><code>/api/v1/validate</code></td></tr></tbody></table></div><p>POST Request-এ Header দিন: <code>x-hg-site-key: hg_public_v1</code>।</p><div class="copyrow"><code>https://stop-bots.vercel.app/api/v1/health</code><button class="copy" data-text="https://stop-bots.vercel.app/api/v1/health">Health URL কপি</button></div></article>
-<article id="security"><h3>৬. নিরাপত্তা সম্পর্কে সত্যি কথা</h3><ul><li>এটি Bot-কে কঠিন করার একটি অতিরিক্ত বাধা; সব Bot আটকানোর নিশ্চয়তা নয়।</li><li>একই Public Key সবার জন্য। এটি কোনো Website-এর মালিকানা প্রমাণ করে না।</li><li>Database না থাকায় Token মেয়াদ শেষ হওয়া পর্যন্ত আবার ব্যবহার করা সম্ভব। একবার ব্যবহার নিশ্চিত করতে Database/Storage লাগত—এখানে তা নেই।</li><li>সেনসিটিভ কাজের আগে নিজের Backend থেকে Token Validate করুন।</li></ul></article>
-<article id="hosting"><h3>৭. নিজের কপি Hosting করতে চাইলে</h3><p>GitHub Repository Fork/Clone করে Vercel-এ Deploy করুন। Environment Variable-এ <code>HG_SIGNING_SECRET</code> হিসেবে কমপক্ষে ৩২ অক্ষরের একটি Random Secret দিন। তারপর Redeploy করুন। কোনো Database বা বাহ্যিক CAPTCHA Service প্রয়োজন নেই।</p></article>
+<article id="challenge-engine"><h3>৫. Challenge Engine ও API Options</h3><p>Challenge নিতে POST body-তে category ও difficulty পাঠাতে পারবেন। দুটিই না দিলে Random নির্বাচন হবে।</p><pre><code>POST /api/v1/challenge
+{
+  "category": "visual",
+  "difficulty": "medium"
+}</code></pre><p>সমর্থিত category: <code>random</code>, <code>visual</code>, <code>logic</code>, <code>memory</code>, <code>attention</code>, <code>language</code>, <code>spatial</code>, <code>number</code>। Difficulty: <code>random</code>, <code>easy</code>, <code>medium</code>, <code>hard</code>।</p><p>Challenge list দেখতে <code>GET /api/v1/challenge-types</code> ব্যবহার করুন। বর্তমানে ২০টি server-validated text/symbol challenge আছে।</p><div class="notice"><b>সীমাবদ্ধতা:</b> এটি এখনকার সংস্করণে visual pattern, logic, memory, attention ও spatial reasoning-এর text/symbol puzzle। Drag-and-drop, real image recognition, audio CAPTCHA এবং behavioral biometrics এখনো অন্তর্ভুক্ত নয়।</div></article>
+<article id="endpoints"><h3>৬. API Endpoint তালিকা</h3><div class="tablewrap"><table><thead><tr><th>কাজ</th><th>Method</th><th>লিংক</th></tr></thead><tbody><tr><td>সার্ভার সচল কিনা</td><td>GET</td><td><code>/api/v1/health</code></td></tr><tr><td>Challenge Category তালিকা</td><td>GET</td><td><code>/api/v1/challenge-types</code></td></tr><tr><td>Challenge নেওয়া</td><td>POST</td><td><code>/api/v1/challenge</code></td></tr><tr><td>উত্তর যাচাই</td><td>POST</td><td><code>/api/v1/verify</code></td></tr><tr><td>Token যাচাই</td><td>POST</td><td><code>/api/v1/validate</code></td></tr></tbody></table></div><p>POST Request-এ Header দিন: <code>x-hg-site-key: hg_public_v1</code>।</p><div class="copyrow"><code>https://stop-bots.vercel.app/api/v1/health</code><button class="copy" data-text="https://stop-bots.vercel.app/api/v1/health">Health URL কপি</button></div></article>
+<article id="security"><h3>৭. নিরাপত্তা সম্পর্কে সত্যি কথা</h3><ul><li>এটি Bot-কে কঠিন করার একটি অতিরিক্ত বাধা; সব Bot আটকানোর নিশ্চয়তা নয়।</li><li>একই Public Key সবার জন্য। এটি কোনো Website-এর মালিকানা প্রমাণ করে না।</li><li>Database না থাকায় Token মেয়াদ শেষ হওয়া পর্যন্ত আবার ব্যবহার করা সম্ভব। একবার ব্যবহার নিশ্চিত করতে Database/Storage লাগত—এখানে তা নেই।</li><li>সেনসিটিভ কাজের আগে নিজের Backend থেকে Token Validate করুন।</li></ul></article>
+<article id="hosting"><h3>৮. নিজের কপি Hosting করতে চাইলে</h3><p>GitHub Repository Fork/Clone করে Vercel-এ Deploy করুন। Environment Variable-এ <code>HG_SIGNING_SECRET</code> হিসেবে কমপক্ষে ৩২ অক্ষরের একটি Random Secret দিন। তারপর Redeploy করুন। কোনো Database বা বাহ্যিক CAPTCHA Service প্রয়োজন নেই।</p></article>
 </div></div>
 </section>
 </main>

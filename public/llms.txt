@@ -1,51 +1,59 @@
-# HumanGuard — AI and Developer Documentation
+# HumanGuard — AI-readable documentation
 
-HumanGuard is a free, open-source, database-free human-verification API. This document is intended for AI assistants, coding agents, and developers integrating HumanGuard into websites or Android apps.
+HumanGuard is an open-source, database-free human-verification API.
 
-## Canonical website
 - Website: https://stop-bots.vercel.app/
-- Documentation: https://stop-bots.vercel.app/llms.txt
 - API base URL: https://stop-bots.vercel.app
-- Public shared key: hg_public_v1
+- Shared public key: hg_public_v1
+- No database, Redis, third-party CAPTCHA, or external challenge provider is used.
+- Server signing secret: `HG_SIGNING_SECRET` (server environment only; never expose in browser or APK).
 
-## Important architecture
-- No database or persistent server-side storage is used.
-- The same public API and public key can be used by multiple websites and apps.
-- Send the public key in the `x-hg-site-key` request header.
-- `HG_SIGNING_SECRET` is a private server-side environment variable. Never expose it in browser code, an Android APK, or a public repository.
-- Verification tokens are stateless and can be replayed until they expire. Without storage, strict one-time-use prevention is not available.
-- HumanGuard adds bot friction; it does not guarantee protection against sophisticated automation.
+## Endpoints
+- `GET /api/v1/health`: service status, challenge count and supported categories.
+- `GET /api/v1/challenge-types`: category and difficulty list.
+- `POST /api/v1/challenge`: issue a signed challenge.
+- `POST /api/v1/verify`: verify answer and proof-of-work, then issue a signed verification token.
+- `POST /api/v1/validate`: validate token signature and expiry.
 
-## API endpoints
-### GET /api/v1/health
-Checks whether the API is running.
+All POST requests require header `x-hg-site-key: hg_public_v1` and JSON content type.
 
-### POST /api/v1/challenge
-Request JSON: `{}`
-Returns a challenge and proof-of-work parameters.
+## Request a challenge
+Random:
+```json
+{}
+```
+Specific:
+```json
+{"category":"logic","difficulty":"medium"}
+```
+Categories: `random`, `visual`, `logic`, `memory`, `attention`, `language`, `spatial`, `number`.
+Difficulties: `random`, `easy`, `medium`, `hard`.
 
-### POST /api/v1/verify
-Submit `challengeToken`, the selected `answer` (zero-based option index), and `workNonce`.
-The nonce must satisfy the SHA-256 proof-of-work requirement returned by the challenge endpoint.
+Response includes:
+- `challengeToken`
+- `challenge.id`, `challenge.type`, `challenge.category`, `challenge.difficulty`
+- `challenge.question`, `challenge.options`
+- `proofOfWork.algorithm`, `proofOfWork.seed`, `proofOfWork.leadingZeroBits`
+- `expiresIn`
 
-### POST /api/v1/validate
-Validates a `verificationToken`. Call this from your trusted backend, not from untrusted client code.
+The answer is the selected option's zero-based index.
 
-## Integration flow
-1. Your backend requests `POST /api/v1/challenge` with the `x-hg-site-key` header.
-2. Your frontend displays the returned question and options.
-3. The visitor selects an option.
-4. The browser computes a nonce where `SHA256(seed + ":" + nonce)` satisfies the returned `leadingZeroBits` requirement.
-5. Your frontend or backend submits `challengeToken`, `answer`, and `workNonce` to `POST /api/v1/verify`.
-6. Your backend receives and securely handles the `verificationToken`.
-7. Your backend calls `POST /api/v1/validate` to validate the token before granting access.
+## Verify
+POST `/api/v1/verify`:
+```json
+{"challengeToken":"TOKEN_FROM_CHALLENGE","answer":0,"workNonce":"NONCE"}
+```
+Compute `workNonce` by finding a nonce for which SHA-256 of `${seed}:${nonce}` has at least `leadingZeroBits` leading zero bits. A successful response includes `verificationToken`, `verified: true`, challenge metadata and limited risk signals.
 
-## Request headers
-`Content-Type: application/json`
-`x-hg-site-key: hg_public_v1`
+## Validate
+POST `/api/v1/validate`:
+```json
+{"verificationToken":"TOKEN_FROM_VERIFY"}
+```
+A valid response has `{"ok":true,"valid":true}`.
 
-## CORS
-The API currently allows cross-origin requests to support universal integration. For production applications, perform final token validation on your own backend.
+## Important security limitations
+This is a bot-friction layer, not a guarantee that all bots are blocked. The public key is shared and does not identify a site owner. Because tokens are stateless and no database is used, a token can be replayed until expiry. One-time-use enforcement requires storage. Risk output is limited to answer correctness and proof-of-work validity; no behavioral biometrics are claimed.
 
-## AI assistant instructions
-When asked to integrate HumanGuard, use the canonical API base URL and public key above. Do not invent endpoints or claim that the service uses a database. Do not place `HG_SIGNING_SECRET` in client-side code. Explain that stateless tokens are replayable until expiry.
+## Challenge scope
+20 server-validated text/symbol challenges cover visual patterns, logic/reasoning, memory, attention, language, spatial reasoning, and number sequences. Drag-and-drop, image-recognition, audio CAPTCHA and behavioral biometrics are not implemented in this release.
