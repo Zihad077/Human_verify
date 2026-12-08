@@ -1,0 +1,10 @@
+{
+  "name": "humanguard-open-source",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Database-free, self-hosted, open-source human verification API",
+  "type": "module",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
