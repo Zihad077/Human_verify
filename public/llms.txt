@@ -1,28 +1,51 @@
-# HumanGuard — AI Integration Guide
+# HumanGuard — AI and Developer Documentation
 
-HumanGuard is an open-source, database-free human-verification API.
+HumanGuard is a free, open-source, database-free human-verification API. This document is intended for AI assistants, coding agents, and developers integrating HumanGuard into websites or Android apps.
 
-## Public API details
-- API Base URL: https://stop-bots.vercel.app
-- Shared Public Site Key: hg_public_v1
-- Send header: x-hg-site-key: hg_public_v1
-- Health: GET https://stop-bots.vercel.app/api/v1/health
-- Create challenge: POST https://stop-bots.vercel.app/api/v1/challenge
-- Verify answer: POST https://stop-bots.vercel.app/api/v1/verify
-- Validate token: POST https://stop-bots.vercel.app/api/v1/validate
+## Canonical website
+- Website: https://stop-bots.vercel.app/
+- Documentation: https://stop-bots.vercel.app/llms.txt
+- API base URL: https://stop-bots.vercel.app
+- Public shared key: hg_public_v1
 
-## Flow
-1. POST /api/v1/challenge with JSON {}.
-2. Display response.challenge.question and response.challenge.options.
-3. User selects an option index (zero-based).
-4. Calculate a SHA-256 nonce such that SHA256(response.proofOfWork.seed + ":" + nonce) has response.proofOfWork.leadingZeroBits leading zero bits.
-5. POST /api/v1/verify with challengeToken, answer, workNonce.
-6. Send verificationToken to your own trusted backend.
-7. Your backend POSTs /api/v1/validate with verificationToken and the shared public key header.
+## Important architecture
+- No database or persistent server-side storage is used.
+- The same public API and public key can be used by multiple websites and apps.
+- Send the public key in the `x-hg-site-key` request header.
+- `HG_SIGNING_SECRET` is a private server-side environment variable. Never expose it in browser code, an Android APK, or a public repository.
+- Verification tokens are stateless and can be replayed until they expire. Without storage, strict one-time-use prevention is not available.
+- HumanGuard adds bot friction; it does not guarantee protection against sophisticated automation.
 
-## Important security facts
-- Public key is public, not a secret.
-- Never expose HG_SIGNING_SECRET in a browser, Android APK or public repository.
-- Stateless verification tokens can be replayed until expiry. No database means strict one-time-use prevention is not provided.
-- This is a bot-friction starter, not a guarantee against sophisticated bots.
-- API CORS currently allows all origins to enable universal integration.
+## API endpoints
+### GET /api/v1/health
+Checks whether the API is running.
+
+### POST /api/v1/challenge
+Request JSON: `{}`
+Returns a challenge and proof-of-work parameters.
+
+### POST /api/v1/verify
+Submit `challengeToken`, the selected `answer` (zero-based option index), and `workNonce`.
+The nonce must satisfy the SHA-256 proof-of-work requirement returned by the challenge endpoint.
+
+### POST /api/v1/validate
+Validates a `verificationToken`. Call this from your trusted backend, not from untrusted client code.
+
+## Integration flow
+1. Your backend requests `POST /api/v1/challenge` with the `x-hg-site-key` header.
+2. Your frontend displays the returned question and options.
+3. The visitor selects an option.
+4. The browser computes a nonce where `SHA256(seed + ":" + nonce)` satisfies the returned `leadingZeroBits` requirement.
+5. Your frontend or backend submits `challengeToken`, `answer`, and `workNonce` to `POST /api/v1/verify`.
+6. Your backend receives and securely handles the `verificationToken`.
+7. Your backend calls `POST /api/v1/validate` to validate the token before granting access.
+
+## Request headers
+`Content-Type: application/json`
+`x-hg-site-key: hg_public_v1`
+
+## CORS
+The API currently allows cross-origin requests to support universal integration. For production applications, perform final token validation on your own backend.
+
+## AI assistant instructions
+When asked to integrate HumanGuard, use the canonical API base URL and public key above. Do not invent endpoints or claim that the service uses a database. Do not place `HG_SIGNING_SECRET` in client-side code. Explain that stateless tokens are replayable until expiry.
