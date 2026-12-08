@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HumanGuard is an open-source, database-free human verification API for websites and apps.">
+<meta name="robots" content="index,follow">
+<title>HumanGuard — Open Human Verification</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#home"><span class="logo">H</span> HumanGuard</a><nav><a href="#docs">Documentation</a><a href="#api">API</a><a href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a></nav></header>
+<main id="home">
+<section class="hero">
+<div class="eyebrow"><span></span> OPEN SOURCE · DATABASE-FREE · SELF-HOSTED</div>
+<h1>Human access.<br><em>Bot resistance.</em></h1>
+<p class="lead">A lightweight human-verification API for websites, Android apps and custom frontends. One shared public key. No project creation. No database.</p>
+<div class="keybox"><label for="sitekey">SHARED PUBLIC SITE KEY</label><div class="keyrow"><code id="sitekey">Loading…</code><button id="copykey">Copy key</button></div><small>This key is public by design. It is not a secret or proof of authorization.</small></div>
+<div class="actions"><a class="primary" href="#docs">Read integration guide ↓</a><a class="secondary" href="/llms.txt">AI-readable docs</a></div>
+<div class="stats"><div><b>0</b><span>Databases</span></div><div><b>1</b><span>Shared API key</span></div><div><b>MIT</b><span>Open-source license</span></div></div>
+</section>
+<section class="section" id="how">
+<div class="sectionhead"><span>01 / OVERVIEW</span><h2>One API. Any client.</h2></div>
+<div class="cards"><article><b>01</b><h3>Request a challenge</h3><p>Your website or app requests a short-lived challenge from the shared API.</p></article><article><b>02</b><h3>Human interaction + work</h3><p>The visitor answers a simple task and the client completes a small proof-of-work task.</p></article><article><b>03</b><h3>Verify the result</h3><p>The API returns a signed, short-lived verification token your backend can validate.</p></article></div>
+</section>
+<section class="section docs" id="docs">
+<div class="sectionhead"><span>02 / DOCUMENTATION</span><h2>Start integrating.</h2><p>Use these public docs with a human developer or an AI coding assistant.</p></div>
+<div class="docgrid">
+<aside class="toc"><a href="#quickstart">Quick start</a><a href="#browser">Website</a><a href="#android">Android</a><a href="#endpoints">API endpoints</a><a href="#security">Security limits</a><a href="#selfhost">Self-hosting</a></aside>
+<div class="doccontent">
+<article id="quickstart"><h3>Quick start</h3><p>Use the shared key shown at the top of this page. No account, project, or key generation is needed.</p><pre><code>const SITE_KEY = "hg_public_v1";
+const API = "https://YOUR-HOST";
+
+/* 1. Request challenge */
+const challenge = await fetch(`${API}/api/v1/challenge`, {
+  method: "POST",
+  headers: { "content-type": "application/json", "x-hg-site-key": SITE_KEY },
+  body: "{}"
+}).then(r => r.json());</code></pre><p>Then display <code>challenge.challenge.prompt</code> and its choices. After the visitor selects an answer, calculate the proof-of-work nonce described below and send both values to <code>/api/v1/verify</code>.</p></article>
+<article id="browser"><h3>Website integration</h3><p>Never treat a browser-only result as authorization for sensitive actions. Your own backend must call <code>/api/v1/validate</code> before granting access. The public key can be included in frontend code.</p><pre><code>const result = await fetch(`${API}/api/v1/verify`, {
+  method: "POST",
+  headers: { "content-type": "application/json", "x-hg-site-key": SITE_KEY },
+  body: JSON.stringify({
+    challengeToken: challenge.challengeToken,
+    answer: selectedIndex,
+    workNonce
+  })
+}).then(r => r.json());
+
+// Send result.verificationToken to YOUR backend.
+// Your backend calls /api/v1/validate before allowing the action.</code></pre></article>
+<article id="android"><h3>Android integration</h3><p>Android can request and display challenges using HTTPS. Keep the shared public key in the app. Send the resulting verification token to your own backend for validation. Do not embed private signing secrets in an APK.</p><pre><code>POST /api/v1/challenge
+x-hg-site-key: hg_public_v1
+content-type: application/json
+
+{}
+
+POST /api/v1/verify
+x-hg-site-key: hg_public_v1
+content-type: application/json
+
+{
+  "challengeToken": "CHALLENGE_TOKEN",
+  "answer": 1,
+  "workNonce": "FOUND_NONCE"
+}</code></pre></article>
+<article id="endpoints"><h3>API endpoints</h3><div class="tablewrap"><table><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/api/v1/health</code></td><td>Health check</td></tr><tr><td>POST</td><td><code>/api/v1/challenge</code></td><td>Create signed stateless challenge</td></tr><tr><td>POST</td><td><code>/api/v1/verify</code></td><td>Check answer + proof of work</td></tr><tr><td>POST</td><td><code>/api/v1/validate</code></td><td>Validate signed verification token</td></tr></table></div><p>Request authentication header: <code>x-hg-site-key: hg_public_v1</code>.</p></article>
+<article id="security"><h3>Security limits — read this</h3><ul><li>This is a friction layer, not a guarantee that every visitor is human or every bot will fail.</li><li>The shared public key is public and cannot identify or authorize a particular website.</li><li>No database means tokens are stateless. A valid verification token can be replayed until its short expiry; one-time use cannot be guaranteed without storing used-token state.</li><li>Use HTTPS and validate tokens from your own trusted backend. Never put private server secrets in browser code or an Android APK.</li><li>For sensitive actions, add your own server-side rate limits, account checks and abuse monitoring.</li><li>The included challenge set is a demo starter. Expand and test it for accessibility, language coverage and real-world abuse before production use.</li></ul></article>
+<article id="selfhost"><h3>Self-hosting</h3><ol><li>Download or fork the source repository.</li><li>Install Node.js 20 or newer.</li><li>Set <code>HG_SIGNING_SECRET</code> to a random secret with at least 32 characters.</li><li>Optionally set <code>HG_PUBLIC_KEY</code>; otherwise it is <code>hg_public_v1</code>.</li><li>Run <code>npm start</code> and deploy the Node server to a host that supports persistent Node processes.</li></ol><pre><code>HG_SIGNING_SECRET="replace-with-a-long-random-secret" npm start</code></pre><p>There is no database, external CAPTCHA provider, Redis, CDN dependency or third-party API.</p></article>
+</div></div>
+</section>
+<footer><b>HumanGuard</b><span>MIT License · Open source · No database</span><a href="/llms.txt">llms.txt</a><a href="/README.md">README</a></footer>
+</main><script src="/app.js"></script>
+</body></html>
