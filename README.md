@@ -1,45 +1,30 @@
 # HumanGuard
 
-Open-source, self-hosted, database-free human-verification API.
+Open-source, database-free human-verification API for websites and Android apps.
 
-## Features
-- One shared public key: `hg_public_v1`
-- No project creation or account system
-- No database, Redis, third-party CAPTCHA, external API, CDN or runtime dependency
-- Stateless signed challenges and short-lived verification tokens
-- Single-page website with integration documentation
-- AI-readable `/llms.txt`
+## Public API
+- Base URL: `https://stop-bots.vercel.app`
+- Shared public key: `hg_public_v1`
+- Health: `GET /api/v1/health`
+- Challenge: `POST /api/v1/challenge`
+- Verify: `POST /api/v1/verify`
+- Validate: `POST /api/v1/validate`
 
-## Requirements
-- Node.js 20+
+## Deploy to Vercel
+1. Import this repository.
+2. Set `HG_SIGNING_SECRET` in Vercel Project Settings → Environment Variables. Use a random secret with at least 32 characters.
+3. Redeploy.
+4. Open `/api/v1/health`; expected JSON includes `"ok":true`.
 
-## Run locally
+## Local run
+Node.js 20+:
 ```bash
-HG_SIGNING_SECRET="use-a-private-random-secret-at-least-32-characters-long" npm start
+HG_SIGNING_SECRET="use-a-random-secret-with-32-or-more-characters" npm start
 ```
 Open `http://localhost:8787`.
 
-Optional:
-```bash
-PORT=8787
-HG_PUBLIC_KEY=hg_public_v1
-HG_SIGNING_SECRET=your-private-secret
-```
-
-## API
-- `GET /api/v1/health`
-- `POST /api/v1/challenge`
-- `POST /api/v1/verify`
-- `POST /api/v1/validate`
-
-See the website documentation and `public/llms.txt`.
-
-## Architecture notes
-The shared site key is public. It is a project identifier, not a secret. The signing secret is server-only and must never be exposed to browsers, mobile apps, source repositories or AI prompts.
-
-No database means verification is stateless. A valid signed token can be replayed until its expiry. Strict one-time-use validation requires storing used-token state; this project intentionally does not do that.
-
-The included challenge examples are a starter implementation and are not a production-grade guarantee against automated systems. Add application-specific rate limits, monitoring, accessibility testing and stronger challenge diversity before relying on it for sensitive workflows.
+## No database
+Challenges and tokens are HMAC-signed and stateless. This avoids a database, but tokens remain reusable until expiry. Strict one-time-use validation requires storage.
 
 ## License
-MIT. See `LICENSE`.
+MIT.
