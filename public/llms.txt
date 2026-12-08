@@ -1,40 +1,28 @@
-# HumanGuard
-HumanGuard is an open-source, self-hosted, database-free human-verification API.
+# HumanGuard — AI Integration Guide
 
-## Important architecture
-- One shared public site key: `hg_public_v1`.
-- No account, project creation, per-user key generation, database, Redis, external CAPTCHA provider, or third-party API.
-- API endpoints are documented on `/` and below.
-- The public key is not a secret and does not authenticate a particular origin.
-- The server requires `HG_SIGNING_SECRET`, which must remain private.
+HumanGuard is an open-source, database-free human-verification API.
 
-## API
-Base URL: the origin where this project is deployed.
-- `GET /api/v1/health`
-- `POST /api/v1/challenge`
-- `POST /api/v1/verify`
-- `POST /api/v1/validate`
+## Public API details
+- API Base URL: https://stop-bots.vercel.app
+- Shared Public Site Key: hg_public_v1
+- Send header: x-hg-site-key: hg_public_v1
+- Health: GET https://stop-bots.vercel.app/api/v1/health
+- Create challenge: POST https://stop-bots.vercel.app/api/v1/challenge
+- Verify answer: POST https://stop-bots.vercel.app/api/v1/verify
+- Validate token: POST https://stop-bots.vercel.app/api/v1/validate
 
-All POST API requests use JSON and header `x-hg-site-key: hg_public_v1`.
+## Flow
+1. POST /api/v1/challenge with JSON {}.
+2. Display response.challenge.question and response.challenge.options.
+3. User selects an option index (zero-based).
+4. Calculate a SHA-256 nonce such that SHA256(response.proofOfWork.seed + ":" + nonce) has response.proofOfWork.leadingZeroBits leading zero bits.
+5. POST /api/v1/verify with challengeToken, answer, workNonce.
+6. Send verificationToken to your own trusted backend.
+7. Your backend POSTs /api/v1/validate with verificationToken and the shared public key header.
 
-### Challenge request
-`POST /api/v1/challenge` with body `{}`.
-Returns a signed `challengeToken`, a prompt, choices, and SHA-256 proof-of-work parameters.
-
-### Verify request
-`POST /api/v1/verify` with:
-- `challengeToken`: token from challenge response
-- `answer`: zero-based selected choice index
-- `workNonce`: string whose SHA-256 digest of `seed:nonce` has the required leading zero bits
-
-Returns a signed `verificationToken`.
-
-### Validate request
-`POST /api/v1/validate` with `{ "verificationToken": "..." }`.
-Returns whether the signed token is valid and unexpired.
-
-## Security limitations
-This project is a friction layer, not a guarantee against bots. Stateless verification tokens can be replayed until expiry. Preventing replay/one-time use requires state, which conflicts with the no-database requirement. The public key is visible to everyone. Validate from a trusted backend, use HTTPS, and add application-specific abuse controls.
-
-## Self-host
-Requires Node.js 20+. Set `HG_SIGNING_SECRET` to a private random string at least 32 characters long, then run `npm start`. No database is used.
+## Important security facts
+- Public key is public, not a secret.
+- Never expose HG_SIGNING_SECRET in a browser, Android APK or public repository.
+- Stateless verification tokens can be replayed until expiry. No database means strict one-time-use prevention is not provided.
+- This is a bot-friction starter, not a guarantee against sophisticated bots.
+- API CORS currently allows all origins to enable universal integration.

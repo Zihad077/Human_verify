@@ -1,73 +1,120 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="HumanGuard is an open-source, database-free human verification API for websites and apps.">
-<meta name="robots" content="index,follow">
-<title>HumanGuard — Open Human Verification</title>
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="HumanGuard — সবার জন্য একই API, কোনো Database নয়। Website ও Android App-এ Human Verification ব্যবহার করুন।">
+<title>HumanGuard — Universal Human Verification API</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="#home"><span class="logo">H</span> HumanGuard</a><nav><a href="#docs">Documentation</a><a href="#api">API</a><a href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a></nav></header>
-<main id="home">
+<header class="header"><a class="brand" href="#top"><span class="brandmark">H</span><span>Human<span class="mint">Guard</span></span></a><nav><a href="#how">কীভাবে কাজ করে</a><a href="#docs">ডকুমেন্টেশন</a><a href="#endpoints">API</a></nav><a class="headbtn" href="#getapi">API ব্যবহার করুন ↗</a></header>
+<main id="top">
 <section class="hero">
-<div class="eyebrow"><span></span> OPEN SOURCE · DATABASE-FREE · SELF-HOSTED</div>
-<h1>Human access.<br><em>Bot resistance.</em></h1>
-<p class="lead">A lightweight human-verification API for websites, Android apps and custom frontends. One shared public key. No project creation. No database.</p>
-<div class="keybox"><label for="sitekey">SHARED PUBLIC SITE KEY</label><div class="keyrow"><code id="sitekey">Loading…</code><button id="copykey">Copy key</button></div><small>This key is public by design. It is not a secret or proof of authorization.</small></div>
-<div class="actions"><a class="primary" href="#docs">Read integration guide ↓</a><a class="secondary" href="/llms.txt">AI-readable docs</a></div>
-<div class="stats"><div><b>0</b><span>Databases</span></div><div><b>1</b><span>Shared API key</span></div><div><b>MIT</b><span>Open-source license</span></div></div>
+<div class="pill"><i></i> OPEN SOURCE · FREE TO SELF-HOST · NO DATABASE</div>
+<h1>আপনার ওয়েবসাইটে<br><span>মানুষকে স্বাগতম।</span></h1>
+<p class="intro">একটি API লিংক ব্যবহার করে যেকোনো Website, Android App বা নিজের তৈরি সফটওয়্যারে Human Verification যোগ করুন। কোনো Project তৈরি করতে হবে না, আলাদা API Key নিতে হবে না।</p>
+<div class="api-panel" id="getapi">
+<div class="api-label">YOUR API BASE URL <span>PUBLIC · COPY & USE</span></div>
+<div class="api-line"><code id="apiurl">https://stop-bots.vercel.app</code><button class="copy" data-copy="apiurl">লিংক কপি করুন</button></div>
+<div class="api-label second">SHARED PUBLIC KEY</div>
+<div class="api-line"><code id="sitekey">hg_public_v1</code><button class="copy ghost" data-copy="sitekey">Key কপি করুন</button></div>
+<p class="hint">এই API URL ও Public Key সবাই ব্যবহার করতে পারবে। Secret Key কাউকে দিতে হবে না।</p>
+</div>
+<div class="hero-actions"><a class="btn-primary" href="#docs">ব্যবহার শেখা শুরু করুন ↓</a><a class="btn-quiet" href="#try">লাইভ টেস্ট দেখুন</a></div>
+<div class="trust"><span>✓ কোনো Database নেই</span><span>✓ Open Source</span><span>✓ সবার জন্য একই API</span></div>
 </section>
 <section class="section" id="how">
-<div class="sectionhead"><span>01 / OVERVIEW</span><h2>One API. Any client.</h2></div>
-<div class="cards"><article><b>01</b><h3>Request a challenge</h3><p>Your website or app requests a short-lived challenge from the shared API.</p></article><article><b>02</b><h3>Human interaction + work</h3><p>The visitor answers a simple task and the client completes a small proof-of-work task.</p></article><article><b>03</b><h3>Verify the result</h3><p>The API returns a signed, short-lived verification token your backend can validate.</p></article></div>
+<div class="kicker">01 — HOW IT WORKS</div><h2>মাত্র ৩টি ধাপ</h2><p class="sub">ভিজিটর যাচাই হবে, তারপর আপনার সাইট ফলাফল পাবে।</p>
+<div class="steps">
+<article><b>01</b><h3>Challenge নিন</h3><p>আপনার সাইট API-তে Request পাঠাবে। API একটি ছোট প্রশ্ন ও কয়েকটি উত্তর পাঠাবে।</p></article>
+<article><b>02</b><h3>মানুষ উত্তর দেবে</h3><p>ভিজিটর সঠিক উত্তর নির্বাচন করবে। ব্রাউজার একটি ছোট SHA-256 কাজও সম্পন্ন করবে।</p></article>
+<article><b>03</b><h3>Verification Token</h3><p>সঠিক হলে API একটি স্বাক্ষর করা অস্থায়ী Token দেবে। আপনার Backend সেটি যাচাই করবে।</p></article>
+</div>
 </section>
-<section class="section docs" id="docs">
-<div class="sectionhead"><span>02 / DOCUMENTATION</span><h2>Start integrating.</h2><p>Use these public docs with a human developer or an AI coding assistant.</p></div>
-<div class="docgrid">
-<aside class="toc"><a href="#quickstart">Quick start</a><a href="#browser">Website</a><a href="#android">Android</a><a href="#endpoints">API endpoints</a><a href="#security">Security limits</a><a href="#selfhost">Self-hosting</a></aside>
-<div class="doccontent">
-<article id="quickstart"><h3>Quick start</h3><p>Use the shared key shown at the top of this page. No account, project, or key generation is needed.</p><pre><code>const SITE_KEY = "hg_public_v1";
-const API = "https://YOUR-HOST";
+<section class="section" id="try">
+<div class="kicker">02 — LIVE DEMO</div><h2>নিজেই পরীক্ষা করুন</h2><p class="sub">এটি আপনার Live API-তে Request পাঠাবে।</p>
+<div class="demo">
+<div class="demo-top"><span class="live-dot"></span> HUMAN VERIFICATION DEMO <span class="demo-status" id="demoStatus">Ready</span></div>
+<div id="demoQuestion" class="question">শুরু করতে নিচের বাটনে চাপ দিন।</div>
+<div id="demoOptions" class="options"></div>
+<button id="startDemo" class="btn-primary">Verification শুরু করুন</button>
+<p id="demoMessage" class="demo-message" aria-live="polite"></p>
+</div>
+</section>
+<section class="section" id="docs">
+<div class="kicker">03 — SIMPLE DOCUMENTATION</div><h2>যেভাবে আপনার সাইটে লাগাবেন</h2><p class="sub">কোড কপি করুন, API URL নিজের মতো বদলানোর দরকার নেই।</p>
+<div class="docs-layout">
+<aside class="side"><a href="#quick">শুরু করুন</a><a href="#website">Website Integration</a><a href="#backend">Backend Validation</a><a href="#android">Android App</a><a href="#endpoints">API তালিকা</a><a href="#security">নিরাপত্তা ও সীমাবদ্ধতা</a><a href="#hosting">নিজে Hosting</a></aside>
+<div class="docbody">
+<article id="quick"><h3>১. কী কী লাগবে?</h3><p>শুধু এই দুটি Public তথ্য:</p><div class="copyrow"><code>https://stop-bots.vercel.app</code><button class="copy" data-text="https://stop-bots.vercel.app">কপি</button></div><div class="copyrow"><code>hg_public_v1</code><button class="copy" data-text="hg_public_v1">কপি</button></div><p>কোনো Account, Project, API Key Generator বা Database লাগবে না।</p></article>
+<article id="website"><h3>২. Website থেকে Challenge নিন</h3><p>আপনার Frontend-এ নিচের JavaScript ব্যবহার করে Challenge আনুন:</p><pre><code>const API = "https://stop-bots.vercel.app";
+const SITE_KEY = "hg_public_v1";
 
-/* 1. Request challenge */
-const challenge = await fetch(`${API}/api/v1/challenge`, {
-  method: "POST",
-  headers: { "content-type": "application/json", "x-hg-site-key": SITE_KEY },
-  body: "{}"
-}).then(r => r.json());</code></pre><p>Then display <code>challenge.challenge.prompt</code> and its choices. After the visitor selects an answer, calculate the proof-of-work nonce described below and send both values to <code>/api/v1/verify</code>.</p></article>
-<article id="browser"><h3>Website integration</h3><p>Never treat a browser-only result as authorization for sensitive actions. Your own backend must call <code>/api/v1/validate</code> before granting access. The public key can be included in frontend code.</p><pre><code>const result = await fetch(`${API}/api/v1/verify`, {
-  method: "POST",
-  headers: { "content-type": "application/json", "x-hg-site-key": SITE_KEY },
-  body: JSON.stringify({
-    challengeToken: challenge.challengeToken,
-    answer: selectedIndex,
-    workNonce
-  })
-}).then(r => r.json());
+async function getChallenge() {
+  const response = await fetch(`${API}/api/v1/challenge`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-hg-site-key": SITE_KEY
+    },
+    body: JSON.stringify({})
+  });
+  if (!response.ok) throw new Error("Challenge request failed");
+  return response.json();
+}</code></pre><button class="copy codecopy" data-code="website">এই কোড কপি করুন</button>
+<p>ফেরত পাওয়া <code>challenge</code>-এর <code>question</code> ও <code>options</code> আপনার নিজের UI-তে দেখাবেন। ভিজিটর যে Option বেছে নেবে, তার index হবে <code>answer</code> (প্রথমটির index 0)।</p></article>
+<article id="backend"><h3>৩. উত্তর যাচাই ও Token Validate</h3><p>Challenge response-এ থাকা <code>proofOfWork.seed</code> দিয়ে নিচের Helper Function nonce তৈরি করবে। তারপর Verify endpoint-এ পাঠাতে হবে:</p><pre><code>async function makeWorkNonce(seed, bits = 12) {
+  for (let nonce = 0; ; nonce++) {
+    const data = new TextEncoder().encode(`${seed}:${nonce}`);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+    let zeros = 0;
+    for (const byte of hash) {
+      if (byte === 0) zeros += 8;
+      else {
+        zeros += Math.clz32(byte) - 24;
+        break;
+      }
+      if (zeros >= bits) break;
+    }
+    if (zeros >= bits) return String(nonce);
+  }
+}
 
-// Send result.verificationToken to YOUR backend.
-// Your backend calls /api/v1/validate before allowing the action.</code></pre></article>
-<article id="android"><h3>Android integration</h3><p>Android can request and display challenges using HTTPS. Keep the shared public key in the app. Send the resulting verification token to your own backend for validation. Do not embed private signing secrets in an APK.</p><pre><code>POST /api/v1/challenge
+async function verifyHuman(challengeData, selectedIndex) {
+  const workNonce = await makeWorkNonce(
+    challengeData.proofOfWork.seed,
+    challengeData.proofOfWork.leadingZeroBits
+  );
+  const response = await fetch(`${API}/api/v1/verify`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-hg-site-key": SITE_KEY
+    },
+    body: JSON.stringify({
+      challengeToken: challengeData.challengeToken,
+      answer: selectedIndex,
+      workNonce
+    })
+  });
+  return response.json(); // সফল হলে verificationToken পাওয়া যাবে
+}</code></pre><button class="copy codecopy" data-code="verify">Verify কোড কপি করুন</button>
+<div class="notice"><b>গুরুত্বপূর্ণ:</b> শুধু Browser-এ Token পাওয়া মানেই নিরাপদ Login নয়। আপনার Website-এর Backend-এ Token পাঠিয়ে <code>/api/v1/validate</code> দিয়ে যাচাই করুন। Secret Key কখনো Browser বা APK-তে রাখবেন না। এই API-তে Secret Key শুধু আপনার Vercel Server-এ থাকবে।</div>
+<p>আপনার Backend থেকে Validation Request-এর নমুনা:</p><pre><code>POST https://stop-bots.vercel.app/api/v1/validate
+Content-Type: application/json
 x-hg-site-key: hg_public_v1
-content-type: application/json
-
-{}
-
-POST /api/v1/verify
-x-hg-site-key: hg_public_v1
-content-type: application/json
 
 {
-  "challengeToken": "CHALLENGE_TOKEN",
-  "answer": 1,
-  "workNonce": "FOUND_NONCE"
-}</code></pre></article>
-<article id="endpoints"><h3>API endpoints</h3><div class="tablewrap"><table><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/api/v1/health</code></td><td>Health check</td></tr><tr><td>POST</td><td><code>/api/v1/challenge</code></td><td>Create signed stateless challenge</td></tr><tr><td>POST</td><td><code>/api/v1/verify</code></td><td>Check answer + proof of work</td></tr><tr><td>POST</td><td><code>/api/v1/validate</code></td><td>Validate signed verification token</td></tr></table></div><p>Request authentication header: <code>x-hg-site-key: hg_public_v1</code>.</p></article>
-<article id="security"><h3>Security limits — read this</h3><ul><li>This is a friction layer, not a guarantee that every visitor is human or every bot will fail.</li><li>The shared public key is public and cannot identify or authorize a particular website.</li><li>No database means tokens are stateless. A valid verification token can be replayed until its short expiry; one-time use cannot be guaranteed without storing used-token state.</li><li>Use HTTPS and validate tokens from your own trusted backend. Never put private server secrets in browser code or an Android APK.</li><li>For sensitive actions, add your own server-side rate limits, account checks and abuse monitoring.</li><li>The included challenge set is a demo starter. Expand and test it for accessibility, language coverage and real-world abuse before production use.</li></ul></article>
-<article id="selfhost"><h3>Self-hosting</h3><ol><li>Download or fork the source repository.</li><li>Install Node.js 20 or newer.</li><li>Set <code>HG_SIGNING_SECRET</code> to a random secret with at least 32 characters.</li><li>Optionally set <code>HG_PUBLIC_KEY</code>; otherwise it is <code>hg_public_v1</code>.</li><li>Run <code>npm start</code> and deploy the Node server to a host that supports persistent Node processes.</li></ol><pre><code>HG_SIGNING_SECRET="replace-with-a-long-random-secret" npm start</code></pre><p>There is no database, external CAPTCHA provider, Redis, CDN dependency or third-party API.</p></article>
+  "verificationToken": "VISITOR_FROM_CLIENT_TOKEN"
+}</code></pre><p>Response-এ <code>{"ok":true,"valid":true}</code> এলে Token সঠিক এবং মেয়াদ শেষ হয়নি।</p></article>
+<article id="android"><h3>৪. Android App-এ ব্যবহার</h3><p>Android অ্যাপেও একই API URL ও Public Key ব্যবহার হবে। Retrofit/OkHttp দিয়ে <code>/api/v1/challenge</code> এবং <code>/api/v1/verify</code> কল করুন। প্রশ্ন ও Options আপনার Android UI-তে দেখান। সফল হলে পাওয়া Token আপনার নিজস্ব Backend-এ পাঠিয়ে Validate করুন। <b>Secret Key APK-তে রাখবেন না।</b></p><div class="copyrow"><code>https://stop-bots.vercel.app/api/v1/challenge</code><button class="copy" data-text="https://stop-bots.vercel.app/api/v1/challenge">কপি</button></div></article>
+<article id="endpoints"><h3>৫. API Endpoint তালিকা</h3><div class="tablewrap"><table><thead><tr><th>কাজ</th><th>Method</th><th>লিংক</th></tr></thead><tbody><tr><td>সার্ভার সচল কিনা</td><td>GET</td><td><code>/api/v1/health</code></td></tr><tr><td>Challenge নেওয়া</td><td>POST</td><td><code>/api/v1/challenge</code></td></tr><tr><td>উত্তর যাচাই</td><td>POST</td><td><code>/api/v1/verify</code></td></tr><tr><td>Token যাচাই</td><td>POST</td><td><code>/api/v1/validate</code></td></tr></tbody></table></div><p>POST Request-এ Header দিন: <code>x-hg-site-key: hg_public_v1</code>।</p><div class="copyrow"><code>https://stop-bots.vercel.app/api/v1/health</code><button class="copy" data-text="https://stop-bots.vercel.app/api/v1/health">Health URL কপি</button></div></article>
+<article id="security"><h3>৬. নিরাপত্তা সম্পর্কে সত্যি কথা</h3><ul><li>এটি Bot-কে কঠিন করার একটি অতিরিক্ত বাধা; সব Bot আটকানোর নিশ্চয়তা নয়।</li><li>একই Public Key সবার জন্য। এটি কোনো Website-এর মালিকানা প্রমাণ করে না।</li><li>Database না থাকায় Token মেয়াদ শেষ হওয়া পর্যন্ত আবার ব্যবহার করা সম্ভব। একবার ব্যবহার নিশ্চিত করতে Database/Storage লাগত—এখানে তা নেই।</li><li>সেনসিটিভ কাজের আগে নিজের Backend থেকে Token Validate করুন।</li></ul></article>
+<article id="hosting"><h3>৭. নিজের কপি Hosting করতে চাইলে</h3><p>GitHub Repository Fork/Clone করে Vercel-এ Deploy করুন। Environment Variable-এ <code>HG_SIGNING_SECRET</code> হিসেবে কমপক্ষে ৩২ অক্ষরের একটি Random Secret দিন। তারপর Redeploy করুন। কোনো Database বা বাহ্যিক CAPTCHA Service প্রয়োজন নেই।</p></article>
 </div></div>
 </section>
-<footer><b>HumanGuard</b><span>MIT License · Open source · No database</span><a href="/llms.txt">llms.txt</a><a href="/README.md">README</a></footer>
-</main><script src="/app.js"></script>
+</main>
+<footer><div class="brand"><span class="brandmark">H</span> Human<span class="mint">Guard</span></div><span>MIT Open Source · No Database · Shared API</span><a href="/llms.txt">AI Documentation</a></footer>
+<script src="/app.js"></script>
 </body></html>
